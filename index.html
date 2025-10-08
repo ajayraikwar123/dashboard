@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Data View</title>
+<style>
+  body {
+    font-family: "Segoe UI", sans-serif;
+    background-color: #0e0e0e;
+    color: #f0f0f0;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #00c3ff;
+  }
+  .grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: #1a1a1a;
+    border-radius: 12px;
+    box-shadow: 0 0 10px rgba(0, 195, 255, 0.3);
+    padding: 15px;
+    overflow-x: auto;
+  }
+  h2 {
+    font-size: 1.2rem;
+    color: #00c3ff;
+    border-bottom: 1px solid #00c3ff;
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #fff;
+  }
+  th, td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid #333;
+  }
+  th {
+    background: #00c3ff;
+    color: #000;
+  }
+  tr:hover {
+    background-color: #222;
+  }
+</style>
+</head>
+<body>
+  <h1>📊 Dashboard Data Viewer</h1>
+  <div class="grid-container" id="dataContainer"></div>
+
+<script>
+const SHEET_ID = "1j14G7OKLTFt7SDRv9RtgK6hOTMbSf-VjYDEqA7jC7ZM";
+const SHEET_NAMES = ["Annual", "Course Wise", "Batch Q", "Course", "Quarter Count", "Trainer Wise"];
+
+async function loadSheets() {
+  const container = document.getElementById("dataContainer");
+  for (const name of SHEET_NAMES) {
+    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(name)}`;
+    try {
+      const res = await fetch(url);
+      const text = await res.text();
+      const json = JSON.parse(text.substr(47).slice(0, -2));
+      const table = json.table;
+      let html = `<div class='card'><h2>${name}</h2><table><thead><tr>`;
+      table.cols.forEach(col => {
+        if (col.label) html += `<th>${col.label}</th>`;
+      });
+      html += `</tr></thead><tbody>`;
+      table.rows.forEach(row => {
+        html += `<tr>`;
+        row.c.forEach(cell => {
+          html += `<td>${cell ? cell.v : ""}</td>`;
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody></table></div>`;
+      container.innerHTML += html;
+    } catch (err) {
+      container.innerHTML += `<div class='card'><h2>${name}</h2><p style='color:red;'>Error loading data</p></div>`;
+      console.error(err);
+    }
+  }
+}
+loadSheets();
+</script>
+</body>
+</html>
