@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Selector</title>
+<style>
+    /* Global Styles */
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: #fff;
+    }
+
+    /* Main Container */
+    .container {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 30px 20px;
+    }
+
+    .card {
+        background: rgba(0,0,0,0.5);
+        padding: 40px 30px;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        max-width: 400px;
+        width: 100%;
+        transition: transform 0.3s;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    h1 {
+        font-size: 2rem;
+        margin-bottom: 30px;
+        color: #fff;
+        text-shadow: 1px 1px 5px rgba(0,0,0,0.3);
+    }
+
+    /* Buttons */
+    .button {
+        display: block;
+        background: linear-gradient(135deg, #25d366, #1ebe5d);
+        color: #fff;
+        text-decoration: none;
+        padding: 15px;
+        margin: 15px 0;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        transition: 0.3s;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .button:hover {
+        background: linear-gradient(135deg, #1ebe5d, #129f4b);
+        transform: scale(1.05);
+    }
+
+    /* Footer */
+    footer {
+        background: rgba(0,0,0,0.3);
+        text-align: center;
+        padding: 15px 10px;
+        font-size: 0.9rem;
+        color: #fff;
+        box-shadow: 0 -5px 15px rgba(0,0,0,0.2);
+    }
+
+    /* Mobile Responsive */
+    @media(max-width: 480px){
+        .card {
+            padding: 30px 20px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+        }
+
+        .button {
+            font-size: 1rem;
+            padding: 12px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1>Choose Dashboard</h1>
+        <a href="Overalldashboard.html" class="button">Overall Dashboard Target</a>
+        <a href="Detaildashboard.html" class="button">Center Target (Detailed)</a>
+    </div>
+</div>
+
+<footer>
+    Developed and Designed by Ajay Raikwar
+</footer>
+
+</body>
+</html>

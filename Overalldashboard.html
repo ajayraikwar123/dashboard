@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Enrollment Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+
+<style>
+:root{
+  --bg:#667eea;
+  --card:#fff;
+  --text:#111;
+}
+body.dark{
+  --bg:#0f172a;
+  --card:#1e293b;
+  --text:#fff;
+}
+
+body{
+  font-family:'Inter',sans-serif;
+  background:linear-gradient(135deg,var(--bg),#764ba2);
+  margin:0;
+  padding:20px;
+  color:var(--text);
+}
+.container{max-width:1400px;margin:auto}
+h1{text-align:center;color:#fff;margin-bottom:30px}
+
+/* TOGGLE */
+.toggle{
+  position:fixed;
+  top:20px;
+  right:20px;
+}
+.toggle button{
+  padding:8px 14px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+/* CARDS */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:22px;
+  margin-bottom:35px;
+}
+.card{
+  background:var(--card);
+  border-radius:18px;
+  padding:25px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+.value{font-size:34px;font-weight:700;color:var(--text)}
+.progress{background:#ddd;height:14px;border-radius:10px}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#4f46e5,#22c55e)}
+
+/* CHART GRID */
+#charts{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+  gap:25px;
+}
+.chart-container{
+  background:var(--card);
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+.big-chart{grid-column:1/-1;height:460px}
+.big-chart canvas{height:400px!important}
+
+/* PIE + SIDE */
+.pie-flex{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:25px;
+}
+.side-box{
+  background:var(--card);
+  border-radius:18px;
+  padding:25px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.15);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.dev{
+  text-align:center;
+}
+.dev img{
+  width:90px;
+  margin-bottom:10px;
+  opacity:0.9;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-weight:600;
+}
+th, td{
+  padding:14px;
+  border-bottom:1px solid #ccc;
+  text-align:left;
+  color:var(--text);
+}
+
+/* FOOTER */
+footer{
+  margin-top:40px;
+  text-align:center;
+  padding:18px;
+  background:#020617;
+  color:#fff;
+  border-radius:14px;
+}
+
+/* DARK MODE FOOTER */
+body.dark footer{
+  background:#fff;
+  color:#000;
+}
+
+/* DARK MODE TEXT */
+body.dark .card .value,
+body.dark .progress span,
+body.dark td,
+body.dark th{
+  color:#fff;
+}
+
+@media(max-width:768px){
+  .pie-flex{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="toggle">
+  <button onclick="document.body.classList.toggle('dark'); updateCharts()">🌙 Dark Mode</button>
+</div>
+
+<div class="container">
+<h1>📊 Student Enrollment & Placement Dashboard</h1>
+
+<div class="cards">
+  <div class="card">
+    <h2>Annual Enrollment</h2>
+    <div class="value" id="annual"></div>
+    <div class="progress"><span id="annualBar"></span></div>
+    <div id="annualPct"></div>
+  </div>
+
+  <div class="card">
+    <h2>Placement</h2>
+    <div class="value" id="placement"></div>
+    <div class="progress"><span id="placementBar"></span></div>
+    <div id="placementPct"></div>
+  </div>
+</div>
+
+<div id="charts">
+  <div class="chart-container big-chart">
+    <canvas id="quarterChart"></canvas>
+  </div>
+
+  <div class="chart-container big-chart">
+    <canvas id="genderQuarterChart"></canvas>
+  </div>
+
+  <div class="pie-flex">
+    <div class="chart-container">
+      <canvas id="genderAnnualChart"></canvas>
+    </div>
+
+    <div class="side-box">
+      <div class="dev">
+        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+        <h3>Developed by<br>Ajay Raikwar</h3>
+      </div>
+
+      <table>
+        <tr>
+          <th>Metric</th>
+          <th>Target</th>
+          <th>Achieved</th>
+        </tr>
+        <tr>
+          <td>Annual Enrollment</td>
+          <td id="tAnnual"></td>
+          <td id="aAnnual"></td>
+        </tr>
+        <tr>
+          <td>Placement</td>
+          <td id="tPlacement"></td>
+          <td id="aPlacement"></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<footer>
+  © 2026 Student Dashboard • Developed by Ajay Raikwar
+</footer>
+</div>
+
+<script>
+const API_URL="https://script.google.com/macros/s/AKfycbyk9vcrKf6EDU9qmG7GlTtDZdI7OLzrzDSFPGmkotW5RwoJqXvh0aggospd7736cjot/exec";
+Chart.register(ChartDataLabels);
+
+let quarterChart, genderQuarterChart, genderAnnualChart;
+let dashboardData;
+
+function renderCharts(){
+  const q=["Q1","Q2","Q3","Q4"];
+  const isDark = document.body.classList.contains('dark');
+  const fontColor = isDark?"#fff":"#000";
+
+  quarterChart = new Chart(document.getElementById('quarterChart'),{
+    type:"bar",
+    data:{labels:q,datasets:[
+      {label:"Target",data:q.map(x=>dashboardData.quarters[x].target),backgroundColor:"#4f46e5"},
+      {label:"Achieved",data:q.map(x=>dashboardData.quarters[x].achieved),backgroundColor:"#22c55e"}
+    ]},
+    options:{
+      maintainAspectRatio:false,
+      plugins:{datalabels:{color:fontColor,anchor:"end",align:"end"}},
+      scales:{
+        x:{ticks:{color:fontColor},grid:{color:isDark?'rgba(255,255,255,0.2)':'#ccc'}},
+        y:{ticks:{color:fontColor},grid:{color:isDark?'rgba(255,255,255,0.2)':'#ccc'}}
+      }
+    }
+  });
+
+  genderQuarterChart = new Chart(document.getElementById('genderQuarterChart'),{
+    type:"bar",
+    data:{labels:q,datasets:[
+      {label:"Male",data:q.map(x=>dashboardData.quarters[x].male),backgroundColor:"#3b82f6"},
+      {label:"Female",data:q.map(x=>dashboardData.quarters[x].female),backgroundColor:"#ec4899"}
+    ]},
+    options:{
+      maintainAspectRatio:false,
+      plugins:{datalabels:{color:fontColor,anchor:"end",align:"end"}},
+      scales:{
+        x:{ticks:{color:fontColor},grid:{color:isDark?'rgba(255,255,255,0.2)':'#ccc'}},
+        y:{ticks:{color:fontColor},grid:{color:isDark?'rgba(255,255,255,0.2)':'#ccc'}}
+      }
+    }
+  });
+
+  genderAnnualChart = new Chart(document.getElementById('genderAnnualChart'),{
+    type:"pie",
+    data:{labels:["Male","Female"],datasets:[{
+      data:[dashboardData.genderAnnual.male,dashboardData.genderAnnual.female],
+      backgroundColor:["#3b82f6","#ec4899"]
+    }]},
+    options:{
+      plugins:{
+        datalabels:{color:"#fff",font:{weight:"bold"}}
+      }
+    }
+  });
+}
+
+function updateCharts(){
+  if(quarterChart) quarterChart.destroy();
+  if(genderQuarterChart) genderQuarterChart.destroy();
+  if(genderAnnualChart) genderAnnualChart.destroy();
+  renderCharts();
+}
+
+// Fetch Data
+fetch(API_URL).then(r=>r.json()).then(d=>{
+  dashboardData=d;
+
+  // Cards
+  annual.innerText=`${d.annual.achieved} / ${d.annual.target}`;
+  annualBar.style.width=(d.annual.achieved/d.annual.target*100)+"%";
+  annualPct.innerText=Math.round(d.annual.achieved/d.annual.target*100)+"% Achieved";
+
+  placement.innerText=`${d.placement.achieved} / ${d.placement.target}`;
+  placementBar.style.width=(d.placement.achieved/d.placement.target*100)+"%";
+  placementPct.innerText=Math.round(d.placement.achieved/d.placement.target*100)+"% Placed";
+
+  // Table
+  tAnnual.innerText=d.annual.target;
+  aAnnual.innerText=d.annual.achieved;
+
+  tPlacement.innerText=d.placement.target;
+  aPlacement.innerText=d.placement.achieved;
+
+  renderCharts();
+});
+</script>
+</body>
+</html>
+
